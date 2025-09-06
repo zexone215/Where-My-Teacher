@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Where My Teacher</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="login-page">
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="logo">
+            <div class="school-logos">
+              <img
+                src="assets/images/logo-smkn1.png"
+                alt="SMK N 1 Cilegon"
+                class="logo-smk"
+              />
+              <img
+                src="assets/images/logo-rpl.png"
+                alt="RPL"
+                class="logo-rpl"
+              />
+            </div>
+            <div class="logo-icon">
+              <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="logo-text">
+              <h1>Where My Teacher</h1>
+              <p>Sistem Informasi Lokasi dan Jadwal Guru SMK</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="login-body">
+          <div class="login-tabs">
+            <button class="tab-btn active" onclick="switchTab('admin')">
+              <i class="fas fa-user-shield"></i> Admin
+            </button>
+            <button class="tab-btn" onclick="switchTab('teacher')">
+              <i class="fas fa-chalkboard-teacher"></i> Guru
+            </button>
+          </div>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="username">Username</label>
+              <div class="input-container">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" name="username" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="input-container">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" name="password" required />
+                <button
+                  type="button"
+                  class="toggle-password"
+                  onclick="togglePassword()"
+                >
+                  <i class="fas fa-eye" id="toggleIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-login-submit">
+              <i class="fas fa-sign-in-alt"></i> Masuk
+            </button>
+          </form>
+          <div id="result" style="margin-top: 10px"></div>
+        </div>
+
+        <div class="login-footer">
+          <a href="index.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> Kembali ke Beranda
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+      let currentRole = "admin";
+
+      // Initialize teachers data if not exists
+      if (!localStorage.getItem("teachersData")) {
+        localStorage.setItem("teachersData", JSON.stringify(teachersData));
+      }
+
+      function switchTab(role) {
+        currentRole = role;
+        const tabs = document.querySelectorAll(".tab-btn");
+        tabs.forEach((tab) => tab.classList.remove("active"));
+        event.target.classList.add("active");
+      }
+
+      function togglePassword() {
+        const passwordInput = document.getElementById("password");
+        const toggleIcon = document.getElementById("toggleIcon");
+
+        if (passwordInput.type === "password") {
+          passwordInput.type = "text";
+          toggleIcon.className = "fas fa-eye-slash";
+        } else {
+          passwordInput.type = "password";
+          toggleIcon.className = "fas fa-eye";
+        }
+      }
+
+      // Fungsi untuk menampilkan pesan login
+      function showLoginMessage(message, isSuccess) {
+        const resultElement = document.getElementById("result");
+        resultElement.style.color = isSuccess ? "green" : "red";
+        resultElement.style.fontWeight = "bold";
+        resultElement.style.padding = "10px";
+        resultElement.style.borderRadius = "5px";
+        resultElement.style.backgroundColor = isSuccess ? "#d4edda" : "#f8d7da";
+        resultElement.style.border = isSuccess
+          ? "1px solid #c3e6cb"
+          : "1px solid #f5c6cb";
+        resultElement.innerText = message;
+      }
+
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const username = document.getElementById("username").value;
+          const password = document.getElementById("password").value;
+
+          // Tampilkan pesan loading
+          showLoginMessage("Sedang memproses login...", true);
+
+          try {
+            const res = await fetch("/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username, password, role: currentRole }),
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+              showLoginMessage(
+                "✅ Login berhasil! Mengarahkan ke dashboard...",
+                true
+              );
+
+              // Save user info to localStorage
+              localStorage.setItem("isLoggedIn", "true");
+              localStorage.setItem("userRole", data.role || currentRole);
+              localStorage.setItem("username", data.username);
+              localStorage.setItem("userId", data.userId);
+
+              // Redirect to dashboard after successful login
+              setTimeout(() => {
+                window.location.href = "index.html";
+              }, 2000);
+            } else {
+              showLoginMessage(
+                "❌ Login gagal! Username atau password salah.",
+                false
+              );
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            showLoginMessage(
+              "❌ Terjadi kesalahan saat login. Silakan coba lagi.",
+              false
+            );
+          }
+        });
+    </script>
+  </body>
+</html>

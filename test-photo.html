@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Photo Upload</title>
+</head>
+<body>
+    <h1>Test Photo Upload</h1>
+    
+    <form id="testForm">
+        <div>
+            <label>Nama:</label>
+            <input type="text" id="name" value="Test Guru" required>
+        </div>
+        <div>
+            <label>Username:</label>
+            <input type="text" id="username" value="testguru2" required>
+        </div>
+        <div>
+            <label>Password:</label>
+            <input type="text" id="password" value="guru123" required>
+        </div>
+        <div>
+            <label>Location:</label>
+            <select id="location" required>
+                <option value="Bengkel RPL">Bengkel RPL</option>
+                <option value="Bengkel SIJA">Bengkel SIJA</option>
+                <option value="Ruang Guru">Ruang Guru</option>
+            </select>
+        </div>
+        <div>
+            <label>Phone:</label>
+            <input type="text" id="phone" value="081234567890" required>
+        </div>
+        <div>
+            <label>Photo:</label>
+            <input type="file" id="photo" accept="image/*">
+        </div>
+        <div>
+            <label>Schedule:</label>
+            <input type="text" id="schedule" value='[{"day":"Senin","time":"08.00-10.00","subject":"Test","room":"Q1","class":"XI RPL 1"}]'>
+        </div>
+        <button type="submit">Test Upload</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const location = document.getElementById('location').value;
+            const phone = document.getElementById('phone').value;
+            const schedule = JSON.parse(document.getElementById('schedule').value);
+            const photoFile = document.getElementById('photo').files[0];
+            
+            let profilePhotoUrl = null;
+            if (photoFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    profilePhotoUrl = e.target.result;
+                    console.log('Photo size:', profilePhotoUrl.length);
+                    uploadTeacher(name, username, password, location, phone, profilePhotoUrl, schedule);
+                };
+                reader.readAsDataURL(photoFile);
+            } else {
+                uploadTeacher(name, username, password, location, phone, null, schedule);
+            }
+        });
+        
+        async function uploadTeacher(name, username, password, location, phone, profilePhotoUrl, schedule) {
+            const teacherData = {
+                name: name,
+                username: username,
+                password: password,
+                location: location,
+                phone: phone,
+                profilePhoto: profilePhotoUrl,
+                schedule: schedule
+            };
+            
+            try {
+                const response = await fetch('/api/teachers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(teacherData)
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('result').innerHTML = `
+                    <h2>Result:</h2>
+                    <p>Success: ${result.success}</p>
+                    <p>Message: ${result.message}</p>
+                    <p>Teacher ID: ${result.teacherId || 'N/A'}</p>
+                    ${profilePhotoUrl ? `<img src="${profilePhotoUrl}" style="max-width: 200px; max-height: 200px;">` : '<p>No photo</p>'}
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h2>Error:</h2>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

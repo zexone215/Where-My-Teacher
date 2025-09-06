@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Teachers</title>
+</head>
+<body>
+    <h1>Debug Teachers Data</h1>
+    <div id="result"></div>
+    
+    <script>
+        async function debugTeachers() {
+            try {
+                const response = await fetch('/api/teachers');
+                const result = await response.json();
+                
+                if (result.success) {
+                    let html = '<h2>Teachers Data:</h2>';
+                    result.data.forEach((teacher, index) => {
+                        html += `
+                            <div style="border: 1px solid #ccc; margin: 10px; padding: 10px;">
+                                <h3>${teacher.name} (ID: ${teacher.id})</h3>
+                                <p>Username: ${teacher.username}</p>
+                                <p>Location: ${teacher.location}</p>
+                                <p>Phone: ${teacher.phone}</p>
+                                <p>Profile Photo: ${teacher.profile_photo ? 'YES' : 'NO'}</p>
+                                ${teacher.profile_photo ? `
+                                    <p>Photo Length: ${teacher.profile_photo.length} characters</p>
+                                    <img src="${teacher.profile_photo}" style="max-width: 100px; max-height: 100px; border: 1px solid #000;">
+                                ` : '<p>No photo</p>'}
+                                <p>Schedules: ${teacher.schedule ? teacher.schedule.length : 0}</p>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('result').innerHTML = html;
+                } else {
+                    document.getElementById('result').innerHTML = `<p>Error: ${result.message}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+        
+        debugTeachers();
+    </script>
+</body>
+</html>

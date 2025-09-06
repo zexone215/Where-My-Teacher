@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Where My Teacher - Sistem Informasi Lokasi dan Jadwal Guru SMK
+    </title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <div class="school-logos">
+              <img
+                src="assets/images/logo-smkn1.png"
+                alt="SMK N 1 Cilegon"
+                class="logo-smk"
+              />
+              <img
+                src="assets/images/logo-rpl.png"
+                alt="RPL"
+                class="logo-rpl"
+              />
+            </div>
+            <div class="logo-icon">
+              <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="logo-text">
+              <h1>Where My Teacher</h1>
+              <p>Sistem Informasi Lokasi dan Jadwal Guru SMK</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button
+              class="btn-login"
+              onclick="window.location.href='login.html'"
+            >
+              <i class="fas fa-user-shield"></i> Login Admin
+            </button>
+            <button
+              class="btn-login teacher"
+              onclick="window.location.href='login.html'"
+            >
+              <i class="fas fa-chalkboard-teacher"></i> Login Guru
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="container">
+        <!-- Search Section -->
+        <section class="search-section">
+          <h2>Pencarian Guru</h2>
+          <p>Cari guru berdasarkan nama, mata pelajaran, atau lokasi</p>
+
+          <div class="search-box">
+            <div class="search-input-container">
+              <i class="fas fa-search search-icon"></i>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Ketik nama guru, mata pelajaran, atau lokasi..."
+              />
+              <button class="search-btn" onclick="searchTeachers()">
+                <i class="fas fa-search"></i> Cari
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">
+              <i class="fas fa-users"></i> Semua
+            </button>
+            <button class="filter-btn" data-filter="Bengkel RPL">
+              <i class="fas fa-tools"></i> Bengkel RPL
+            </button>
+            <button class="filter-btn" data-filter="Bengkel SIJA">
+              <i class="fas fa-network-wired"></i> Bengkel SIJA
+            </button>
+            <button class="filter-btn" data-filter="Ruang Guru">
+              <i class="fas fa-door-open"></i> Ruang Guru
+            </button>
+            <button class="filter-btn" data-filter="Tersedia Hari Ini">
+              <i class="fas fa-calendar-day"></i> Tersedia Hari Ini
+            </button>
+          </div>
+        </section>
+
+        <!-- Dashboard Stats -->
+        <section class="dashboard-stats">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="totalTeachers">7</h3>
+              <p>Total Guru</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon online">
+              <i class="fas fa-wifi"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="onlineTeachers">6</h3>
+              <p>Guru Online</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon teaching">
+              <i class="fas fa-chalkboard"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="teachingToday">0</h3>
+              <p>Mengajar Hari Ini</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon classes">
+              <i class="fas fa-door-closed"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="totalClasses">24</h3>
+              <p>Total Kelas</p>
+            </div>
+          </div>
+
+          <!-- Add Teacher Button for Admin -->
+          <div class="admin-actions" id="adminActions" style="display: none">
+            <button class="btn-add-teacher" onclick="openAddTeacherModal()">
+              <i class="fas fa-plus"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- Teachers List -->
+        <section class="teachers-section">
+          <h2>Daftar Guru</h2>
+          <div class="teachers-grid" id="teachersGrid">
+            <!-- Teachers will be populated by JavaScript -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Teacher Detail Modal -->
+    <div class="modal" id="teacherModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTeacherName">Detail Guru</h3>
+          <span class="modal-close" onclick="closeModal('teacherModal')"
+            >&times;</span
+          >
+        </div>
+        <div class="modal-body" id="modalTeacherDetails">
+          <!-- Teacher details will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Teacher Modal -->
+    <div class="modal" id="teacherFormModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="formModalTitle">Tambah Guru Baru</h3>
+          <span class="modal-close" onclick="closeModal('teacherFormModal')"
+            >&times;</span
+          >
+        </div>
+        <div class="modal-body">
+          <form id="teacherForm">
+            <input type="hidden" id="teacherId" name="teacherId" />
+
+            <div class="form-group">
+              <label for="teacherName">Nama Lengkap *</label>
+              <input type="text" id="teacherName" name="name" required />
+            </div>
+
+            <div class="form-group">
+              <label for="teacherLocation">Kategori Tempat *</label>
+              <select id="teacherLocation" name="location" required>
+                <option value="">Pilih Kategori Tempat</option>
+                <option value="Ruang Guru">Ruang Guru</option>
+                <option value="Bengkel RPL">Bengkel RPL</option>
+                <option value="Bengkel SIJA">Bengkel SIJA</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="teacherPhone">Nomor Telepon *</label>
+              <input
+                type="tel"
+                id="teacherPhone"
+                name="phone"
+                required
+                pattern="[\+]?[0-9]{10,15}"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="teacherPhoto">Foto Profil</label>
+              <input
+                type="file"
+                id="teacherPhoto"
+                name="photo"
+                accept="image/*"
+              />
+              <button
+                type="button"
+                id="deletePhotoBtn"
+                style="
+                  margin-top: 10px;
+                  background-color: #ef4444;
+                  color: white;
+                  border: none;
+                  padding: 5px 10px;
+                  border-radius: 4px;
+                  cursor: pointer;
+                "
+              >
+                Hapus Foto
+              </button>
+              <div class="photo-preview" id="photoPreview">
+                <img
+                  id="previewImage"
+                  style="
+                    display: none;
+                    width: 100px;
+                    height: 100px;
+                    object-fit: cover;
+                    border-radius: 50%;
+                    margin-top: 10px;
+                  "
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Jadwal Mengajar</label>
+              <div class="schedule-container" id="scheduleContainer">
+                <!-- Schedule inputs will be added dynamically -->
+              </div>
+              <button
+                type="button"
+                class="btn-add-schedule"
+                onclick="addScheduleRow()"
+              >
+                <i class="fas fa-plus"></i> Tambah Jadwal
+              </button>
+            </div>
+
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn-cancel"
+                onclick="closeModal('teacherFormModal')"
+              >
+                Batal
+              </button>
+              <button type="submit" class="btn-save">
+                <i class="fas fa-save"></i> Simpan
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+      <div class="modal-content small">
+        <div class="modal-header">
+          <h3>Konfirmasi Hapus</h3>
+          <span class="modal-close" onclick="closeModal('deleteModal')"
+            >&times;</span
+          >
+        </div>
+        <div class="modal-body">
+          <p>
+            Apakah Anda yakin ingin menghapus data guru
+            <strong id="deleteTeacherName"></strong>?
+          </p>
+          <p class="warning">Tindakan ini tidak dapat dibatalkan.</p>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn-cancel"
+              onclick="closeModal('deleteModal')"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              class="btn-delete"
+              onclick="confirmDeleteTeacher()"
+            >
+              <i class="fas fa-trash"></i> Hapus
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Note Confirmation Modal -->
+    <div class="modal" id="deleteNoteModal">
+      <div class="modal-content small">
+        <div class="modal-header">
+          <h3>Konfirmasi Hapus Catatan</h3>
+          <span class="modal-close" onclick="closeModal('deleteNoteModal')"
+            >&times;</span
+          >
+        </div>
+        <div class="modal-body">
+          <p>
+            Apakah Anda yakin ingin menghapus catatan kehadiran untuk kelas
+            <strong id="deleteNoteClass"></strong> pada tanggal
+            <strong id="deleteNoteDate"></strong>?
+          </p>
+          <p class="warning">Tindakan ini tidak dapat dibatalkan.</p>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn-cancel"
+              onclick="closeModal('deleteNoteModal')"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              class="btn-delete"
+              onclick="deletingNoteKeys ? deleteMultipleNotes() : deleteNote()"
+            >
+              <i class="fas fa-trash"></i> Hapus Catatan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Notes Modal -->
+    <div class="modal" id="notesModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="notesModalTitle">Catatan Kehadiran Murid</h3>
+          <span class="modal-close" onclick="closeModal('notesModal')"
+            >&times;</span
+          >
+        </div>
+        <div class="modal-body">
+          <div class="notes-form">
+            <form id="attendanceForm">
+              <input type="hidden" id="noteTeacherId" name="teacherId" />
+
+              <div class="form-group">
+                <label for="noteDate">Tanggal</label>
+                <input type="date" id="noteDate" name="date" required />
+              </div>
+
+              <div class="form-group">
+                <label for="noteClass">Kelas</label>
+                <select id="noteClass" name="className" required>
+                  <option value="">Pilih Kelas</option>
+                  <option value="X RPL 1">X RPL 1</option>
+                  <option value="X RPL 2">X RPL 2</option>
+                  <option value="X RPL 3">X RPL 3</option>
+                  <option value="X RPL 4">X RPL 4</option>
+                  <option value="XI RPL 1">XI RPL 1</option>
+                  <option value="XI RPL 2">XI RPL 2</option>
+                  <option value="XI RPL 3">XI RPL 3</option>
+                  <option value="XI RPL 4">XI RPL 4</option>
+                  <option value="XII RPL 1">XII RPL 1</option>
+                  <option value="XII RPL 2">XII RPL 2</option>
+                  <option value="XII RPL 3">XII RPL 3</option>
+                  <option value="XII RPL 4">XII RPL 4</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="noteContent">Catatan Kehadiran</label>
+                <textarea
+                  id="noteContent"
+                  name="note"
+                  rows="6"
+                  placeholder="Masukkan catatan kehadiran murid:&#10;- Murid yang hadir: Ahmad, Budi, Citra...&#10;- Murid yang tidak hadir: Dedi (sakit), Eka (izin)...&#10;- Catatan tambahan: ..."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button
+                  type="button"
+                  class="btn-cancel"
+                  onclick="closeModal('notesModal')"
+                >
+                  Batal
+                </button>
+                <button type="submit" class="btn-save">
+                  <i class="fas fa-save"></i> Simpan Catatan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="notes-history">
+            <h4>Riwayat Catatan</h4>
+            <div id="notesHistoryList">
+              <!-- Notes history will be populated here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
